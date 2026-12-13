@@ -1,0 +1,35 @@
+services:
+  redis-vault:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+  gateway-proxy:
+    build: ./gateway-proxy
+    ports:
+      - "8000:8000"
+    environment:
+      REDIS_URL: redis://redis-vault:6379/0
+      DETECTION_URL: http://detection-engine:8001/v1/inspect
+      MOCK_DETECTION: ${MOCK_DETECTION:-true}
+      VAULT_AES_KEY: ${VAULT_AES_KEY:-}
+      VAULT_TTL_SECONDS: ${VAULT_TTL_SECONDS:-600}
+      OPENAI_UPSTREAM_URL: ${OPENAI_UPSTREAM_URL:-https://api.openai.com/v1/chat/completions}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434/v1/chat/completions}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5-coder:7b}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - redis-vault
+  detection-engine:
+    profiles: ["full"]
+    build: ./detection-engine
+    ports:
+      - "8001:8001"
+  compliance-dashboard:
+    profiles: ["full"]
+    build: ./compliance-dashboard
+    ports:
+      - "3000:3000"
+
