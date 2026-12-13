@@ -1,9 +1,14 @@
-.env
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
 venv/
+node_modules/
+.next/
+.env
+*.log
+.DS_Store
+models_cache/
 dist/
 build/
 *.egg-info/
