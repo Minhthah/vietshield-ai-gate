@@ -1,0 +1,9 @@
+# Thư viện cho Tầng 2 chế độ "model". torch lấy bản CPU (không kéo CUDA ~2 GB).
+# Đã kiểm thử trên Python 3.11 (WSL Ubuntu), 12/2026.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+transformers==5.27.1
+tokenizers==0.23.3
+safetensors==0.8.0
+huggingface-hub==2.7.0
+numpy==2.4.6
