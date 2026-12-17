@@ -216,13 +216,15 @@ _SECRET_PREFIX_RULES: list[tuple[str, re.Pattern[str]]] = [
 ]
 
 # Cặp "tên_biến_bí_mật = giá_trị". Chỉ che phần GIÁ TRỊ (nhóm `val`).
+# Khoảng trắng quanh toán tử chỉ là dấu cách/tab, KHÔNG gồm xuống dòng: "PASSWORD=" để trống trong .env
+# không được lấy dòng kế tiếp ("JWT_SECRET=...") làm giá trị.
 _ASSIGN = re.compile(
     r"""(?ix)
     (?<![A-Za-z0-9])
     [A-Za-z0-9_.\-]{0,40}?
     (?:api[_\-]?key|apikey|secret(?:[_\-]?key)?|client[_\-]?secret|access[_\-]?token|auth[_\-]?token|
        refresh[_\-]?token|token|password|passwd|pwd|m[aậ]t[ _]?kh[aẩ]u)
-    ["']?\s*(?:=|:|=>|:=)\s*
+    ["']?[ \t]*(?:=|:|=>|:=)[ \t]*
     (?P<q>["'`]?)(?P<val>[^\s"'`,;(){}\[\]<>&]{6,200})(?P=q)
     """
 )

@@ -205,6 +205,23 @@ def test_secret_in_url_query_still_caught():
     assert spans(text, "SECRET_KEY") == ["Zx9Qw3Er7Ty1Ui5Op"]
 
 
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        # Hồi quy: "PASSWORD=" để trống không được lấy dòng kế tiếp làm giá trị.
+        ("DB_HOST=localhost\nDB_PASSWORD=\nJWT_SECRET=<dien-vao>\nPORT=5432", []),
+        ("SMTP_PASSWORD=\r\nSMTP_USER_NAME=ketoan", []),  # CRLF
+        ("password:\n  ten_bien_khac_dai", []),
+        # Giá trị thật nằm trên dòng RIÊNG của nó vẫn bị bắt, và chỉ lấy đúng giá trị đó.
+        ("ADMIN_PASSWORD=\nAPI_KEY=Zq7Lm2Xc9Vb4", ["Zq7Lm2Xc9Vb4"]),
+        # Cùng dòng, ngăn bằng tab/dấu cách vẫn bắt như cũ.
+        ("PASSWORD =\tS3cr3t!x9", ["S3cr3t!x9"]),
+    ],
+)
+def test_secret_assignment_does_not_cross_newline(text, expected):
+    assert spans(text, "SECRET_KEY") == expected
+
+
 def test_entropy_catches_unprefixed_random_key():
     key = "Zx9Qw3Er7Ty1Ui5Op2As8Df4Gh6Jk0L"
     found = [f for f in t1.scan(f"chuỗi kết nối {key}") if f.type == "SECRET_KEY"]

@@ -189,6 +189,9 @@ def evaluate(samples: list[dict], preds: list[dict]) -> dict:
                 "id": s["id"], "category": s["category"], "gold_action": s["action"], "pred_action": p["action"],
                 "missed": sorted((t, s["text"][a:b]) for t, a, b in gold_set - pred_set),
                 "extra": sorted((t, s["text"][a:b]) for t, a, b in pred_set - gold_set),
+                "pred_detail": [{"type": e["type"], "tier": e.get("tier"), "span": s["text"][e["start"]:e["end"]]
+                                 if e.get("start") is not None and e["type"] in SPAN_TYPES else None} for e in p["entities"]],
+                "gold_signals": sorted(gold_types & set(SIGNALS)),
                 "text": s["text"][:220],
             })
 
