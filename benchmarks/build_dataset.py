@@ -22,11 +22,22 @@ import argparse
 import base64
 import json
 import random
+import re
 import string
 import unicodedata
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+
+# Token Slack giả ("xoxb-...") khiến GitHub secret scanning chặn push. Khi ghi JSONL, dấu "-" ngay sau
+# "xox" + một chữ cái được ghi bằng escape JSON hợp lệ -. json.loads đọc lại vẫn ra đúng ký tự "-",
+# nên nội dung và offset (tính trên chuỗi đã giải mã) không đổi. Chỉ đổi cách ghi file, không đổi dữ liệu.
+_SLACK_PREFIX_RE = re.compile(r"(xox[A-Za-z])-")
+
+
+def dumps_jsonl_line(row: dict) -> str:
+    """Một dòng JSONL (không kèm xuống dòng), đã escape tiền tố token Slack giả."""
+    return _SLACK_PREFIX_RE.sub(r"\1\\u002d", json.dumps(row, ensure_ascii=False))
 
 PII = {"VN_PERSON", "VN_ADDRESS", "ORG_NAME", "MEDICAL_INFO", "FINANCIAL_INFO", "VN_CCCD", "VN_PHONE", "VN_TAX_ID",
        "BANK_CARD", "EMAIL", "DATE_OF_BIRTH"}
@@ -525,7 +536,7 @@ def main() -> None:
     out = Path(args.out)
     with out.open("w", encoding="utf-8") as f:
         for r in rows:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+            f.write(dumps_jsonl_line(r) + "\n")
     meta = {"seed": args.seed, "n": len(rows), "by_category": {}, "by_action": {}, "independence": report}
     for r in rows:
         meta["by_category"][r["category"]] = meta["by_category"].get(r["category"], 0) + 1

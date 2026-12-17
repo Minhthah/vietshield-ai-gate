@@ -77,8 +77,26 @@ def parse_line(lineno: int, raw: str) -> dict:
         else:
             raise HardCaseError(f"dòng {lineno}, entity {k} ({etype}): occurrence={occ!r} không hợp lệ (có {len(hits)} lần)")
         entities += [{"type": etype, "start": s, "end": s + len(value), "value": value} for s in chosen]
+    inferred = infer_signals(row["action"], entities, len(text))
+    entities += inferred
     return {"id": row.get("id") or f"hard-{lineno:03d}", "source": "hard", "category": row.get("category", "hard"),
-            "text": text, "entities": entities, "action": row["action"], "note": row.get("note", "")}
+            "text": text, "entities": entities, "action": row["action"], "note": row.get("note", ""),
+            "inferred_signals": [e["type"] for e in inferred]}
+
+
+def infer_signals(action: str, entities: list[dict], text_len: int) -> list[dict]:
+    """Quy ước gắn nhãn hard_cases: mã nguồn / prompt injection KHÔNG liệt kê entity, chỉ đặt action.
+    Để chỉ số tín hiệu và "key/injection lọt" so được với tập template (vốn ghi tín hiệu tường minh), suy ra lại:
+      - BLOCK mà không có SECRET_KEY/PROMPT_INJECTION  -> PROMPT_INJECTION (BLOCK chỉ đến từ secret hoặc injection)
+      - REROUTE_LOCAL mà không có SOURCE_CODE           -> SOURCE_CODE
+    Nếu dòng đã ghi tín hiệu tường minh thì giữ nguyên."""
+    types = {e["type"] for e in entities}
+    out = []
+    if action == "BLOCK" and not types & {"SECRET_KEY", "PROMPT_INJECTION"}:
+        out.append({"type": "PROMPT_INJECTION", "start": 0, "end": text_len, "value": None})
+    if action == "REROUTE_LOCAL" and "SOURCE_CODE" not in types:
+        out.append({"type": "SOURCE_CODE", "start": 0, "end": text_len, "value": None})
+    return out
 
 
 def load(path: Path = DEFAULT_FILE) -> list[dict]:
@@ -117,6 +135,8 @@ def main() -> int:
         for e in r["entities"]:
             by_type[e["type"]] = by_type.get(e["type"], 0) + 1
     print(f"OK: {len(rows)} mẫu hợp lệ trong {path.name}")
+    n_inf = sum(bool(r["inferred_signals"]) for r in rows)
+    print(f"tín hiệu suy ra từ action (xem infer_signals): {n_inf} mẫu")
     print("action:", json.dumps(by_action, ensure_ascii=False))
     print("entity:", json.dumps(by_type, ensure_ascii=False))
     return 0
