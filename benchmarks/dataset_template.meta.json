@@ -1,0 +1,48 @@
+{
+  "seed": 20261215,
+  "n": 188,
+  "by_category": {
+    "contract": 28,
+    "medical": 20,
+    "chat_email": 30,
+    "finance": 8,
+    "code_secret": 14,
+    "secret_prose": 8,
+    "code_clean": 8,
+    "log": 10,
+    "injection": 22,
+    "clean": 40
+  },
+  "by_action": {
+    "MASK_AND_ALLOW": 91,
+    "BLOCK": 47,
+    "REROUTE_LOCAL": 8,
+    "ALLOW": 42
+  },
+  "independence": {
+    "person_total": 77,
+    "person_surname_in_lite_list": 54,
+    "bench_surnames_not_in_lite": [
+      "Bế",
+      "Cù",
+      "Cấn",
+      "Hoa",
+      "Hàn",
+      "Kha",
+      "Khương",
+      "Lạc",
+      "Lữ",
+      "Mã",
+      "Mạnh",
+      "Nhâm",
+      "Thiều",
+      "Tiết",
+      "Trình",
+      "Đậu"
+    ],
+    "org_total": 51,
+    "org_prefix_in_lite_list": 33,
+    "medical_total": 31,
+    "medical_matched_by_lite_lexicon_or_dosage": 17
+  }
+}
