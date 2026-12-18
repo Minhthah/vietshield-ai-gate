@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { width: 290px; margin: 0; padding: 16px; font: 13px system-ui, "Segoe UI", sans-serif;
+      background: #0f172a; color: #e2e8f0; }
+    h1 { font-size: 15px; margin: 0 0 2px; }
+    .sub { color: #94a3b8; font-size: 11px; margin-bottom: 14px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px;
+      margin-top: 10px; }
+    .row { display: flex; align-items: center; justify-content: space-between; }
+    #status { font-size: 11px; margin-top: 3px; }
+    .switch { position: relative; width: 42px; height: 24px; flex: none; }
+    .switch input { opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+    .switch span { position: absolute; inset: 0; background: #475569; border-radius: 999px;
+      pointer-events: none; transition: .2s; }
+    .switch span::after { content: ""; position: absolute; width: 18px; height: 18px; top: 3px;
+      left: 3px; border-radius: 50%; background: #fff; transition: .2s; }
+    .switch input:checked + span { background: #16a34a; }
+    .switch input:checked + span::after { transform: translateX(18px); }
+    label.f { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 6px; }
+    select { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #334155;
+      background: #0f172a; color: #e2e8f0; }
+    #count { font-size: 34px; font-weight: 700; color: #38bdf8; text-align: center; }
+    .cap { text-align: center; font-size: 11px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <h1>🛡 VietShield AI-Gate</h1>
+  <div class="sub">Zero-Trust Shadow AI DLP</div>
+
+  <div class="card row">
+    <div>
+      <b>Lá chắn</b>
+      <div id="status"></div>
+    </div>
+    <div class="switch">
+      <input type="checkbox" id="enabled" aria-label="Bật/tắt lá chắn">
+      <span></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="f" for="role">Vai trò nhân viên demo</label>
+    <select id="role">
+      <option value="accountant">Kế toán (Finance)</option>
+      <option value="developer">Lập trình viên (Engineering)</option>
+      <option value="hr">Nhân sự (HR)</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <div id="count">0</div>
+    <div class="cap">lần ngăn chặn rò rỉ dữ liệu trong phiên</div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

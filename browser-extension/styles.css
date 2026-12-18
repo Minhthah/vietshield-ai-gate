@@ -1,0 +1,15 @@
+/* Chỉ style huy hiệu unmask. Modal và banner nằm trong closed Shadow DOM. */
+.vietshield-unmasked::after {
+  content: "🛡 VietShield Unmasked Locally";
+  display: inline-block !important;
+  margin-left: 6px !important;
+  padding: 1px 7px !important;
+  border-radius: 999px !important;
+  background: #dcfce7 !important;
+  color: #166534 !important;
+  border: 1px solid #86efac !important;
+  font: 600 10px/1.6 system-ui, sans-serif !important;
+  vertical-align: middle !important;
+  white-space: nowrap !important;
+  user-select: none !important;
+}
