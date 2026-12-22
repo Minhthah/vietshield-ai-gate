@@ -30,7 +30,12 @@ services:
       - "8001:8001"
   compliance-dashboard:
     profiles: ["full"]
-    build: ./compliance-dashboard
+    build:
+      context: ./compliance-dashboard
+      args:
+        NEXT_PUBLIC_GATEWAY_URL: ${NEXT_PUBLIC_GATEWAY_URL:-http://localhost:8000}
     ports:
       - "3000:3000"
+    depends_on:
+      - gateway-proxy
 
