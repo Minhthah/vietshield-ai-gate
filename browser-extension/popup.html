@@ -3,37 +3,119 @@
 <head>
   <meta charset="utf-8">
   <style>
-    body { width: 290px; margin: 0; padding: 16px; font: 13px system-ui, "Segoe UI", sans-serif;
-      background: #0f172a; color: #e2e8f0; }
-    h1 { font-size: 15px; margin: 0 0 2px; }
-    .sub { color: #94a3b8; font-size: 11px; margin-bottom: 14px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px;
-      margin-top: 10px; }
-    .row { display: flex; align-items: center; justify-content: space-between; }
-    #status { font-size: 11px; margin-top: 3px; }
-    .switch { position: relative; width: 42px; height: 24px; flex: none; }
+    * { box-sizing: border-box; }
+    body {
+      width: 312px;
+      margin: 0;
+      padding: 14px;
+      font: 12.5px system-ui, "Segoe UI", sans-serif;
+      background: #060e1c;
+      color: #e2e8f0;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(56, 97, 148, 0.35);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; color: #f1f5f9; }
+    .badge {
+      padding: 2px 6px;
+      border-radius: 6px;
+      font: 700 9.5px ui-monospace, monospace;
+      background: rgba(6, 182, 212, 0.16);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.4);
+    }
+    .hero {
+      margin-top: 10px;
+      padding: 14px 10px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.22), rgba(7, 15, 29, 0.95));
+      transition: .2s;
+    }
+    .hero.off {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.2), rgba(7, 15, 29, 0.95));
+    }
+    .shield {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 8px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.3);
+      font-size: 21px;
+    }
+    .hero.off .shield {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(248, 113, 113, 0.55);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.25);
+    }
+    .hero-title { font: 700 12.5px ui-monospace, monospace; letter-spacing: 0.08em; color: #34d399; }
+    .hero.off .hero-title { color: #f87171; }
+    .hero-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .card {
+      margin-top: 9px;
+      padding: 10px 11px;
+      border-radius: 11px;
+      background: #0b1628;
+      border: 1px solid rgba(56, 97, 148, 0.35);
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .switch { position: relative; width: 40px; height: 22px; flex: none; }
     .switch input { opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-    .switch span { position: absolute; inset: 0; background: #475569; border-radius: 999px;
-      pointer-events: none; transition: .2s; }
-    .switch span::after { content: ""; position: absolute; width: 18px; height: 18px; top: 3px;
-      left: 3px; border-radius: 50%; background: #fff; transition: .2s; }
-    .switch input:checked + span { background: #16a34a; }
+    .switch span {
+      position: absolute; inset: 0; background: #334155; border-radius: 999px;
+      pointer-events: none; transition: .2s;
+    }
+    .switch span::after {
+      content: ""; position: absolute; width: 16px; height: 16px; top: 3px; left: 3px;
+      border-radius: 50%; background: #fff; transition: .2s;
+    }
+    .switch input:checked + span { background: #10b981; }
     .switch input:checked + span::after { transform: translateX(18px); }
-    label.f { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 6px; }
-    select { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #334155;
-      background: #0f172a; color: #e2e8f0; }
-    #count { font-size: 34px; font-weight: 700; color: #38bdf8; text-align: center; }
-    .cap { text-align: center; font-size: 11px; color: #94a3b8; }
+    label.f { display: block; font-size: 10.5px; color: #94a3b8; margin-bottom: 5px; }
+    select {
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid #29466d;
+      background: #060e1c;
+      color: #f1f5f9;
+      font-size: 12px;
+    }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+    .stat-num { font: 700 17px ui-monospace, monospace; }
+    .stat-lbl { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+    .c-mask { color: #38bdf8; }
+    .c-block { color: #f87171; }
+    .c-local { color: #fbbf24; }
+    .user-meta { font: 500 10.5px ui-monospace, monospace; color: #cbd5e1; margin-top: 6px; }
   </style>
 </head>
 <body>
-  <h1>🛡 VietShield AI-Gate</h1>
-  <div class="sub">Zero-Trust Shadow AI DLP</div>
+  <div class="header">
+    <div class="brand">🛡 VietShield AI-Gate</div>
+    <span class="badge">vNext</span>
+  </div>
+
+  <div id="hero" class="hero">
+    <div class="shield">🛡</div>
+    <div class="hero-title" id="heroTitle">ZERO-TRUST</div>
+    <div class="hero-sub" id="status">BẢO VỆ CHỦ ĐỘNG</div>
+  </div>
 
   <div class="card row">
     <div>
-      <b>Lá chắn</b>
-      <div id="status"></div>
+      <b style="font-size:12px">Lá chắn DLP Zero-Trust</b>
+      <div style="font-size:10.5px;color:#94a3b8">Chặn DOM paste / submit / file</div>
     </div>
     <div class="switch">
       <input type="checkbox" id="enabled" aria-label="Bật/tắt lá chắn">
@@ -44,15 +126,29 @@
   <div class="card">
     <label class="f" for="role">Vai trò nhân viên demo</label>
     <select id="role">
-      <option value="accountant">Kế toán (Finance)</option>
-      <option value="developer">Lập trình viên (Engineering)</option>
+      <option value="accountant">Kế toán (Tài chính)</option>
+      <option value="developer">Lập trình viên (Công nghệ)</option>
       <option value="hr">Nhân sự (HR)</option>
+      <option value="legal">Pháp chế (Legal)</option>
     </select>
+    <div class="user-meta" id="userMeta">ID: nv_ketoan_04 • Finance</div>
   </div>
 
   <div class="card">
-    <div id="count">0</div>
-    <div class="cap">lần ngăn chặn rò rỉ dữ liệu trong phiên</div>
+    <div class="stats">
+      <div>
+        <div class="stat-num c-mask" id="masked">0</div>
+        <div class="stat-lbl">Ẩn danh</div>
+      </div>
+      <div>
+        <div class="stat-num c-block" id="blocked">0</div>
+        <div class="stat-lbl">Chặn</div>
+      </div>
+      <div>
+        <div class="stat-num c-local" id="rerouted">0</div>
+        <div class="stat-lbl">Nội địa</div>
+      </div>
+    </div>
   </div>
 
   <script src="popup.js"></script>

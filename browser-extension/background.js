@@ -3,7 +3,6 @@ const LOCAL_MODEL = "qwen2.5-coder:7b";
 const ACTIONS = new Set(["ALLOW", "MASK_AND_ALLOW", "REROUTE_LOCAL", "BLOCK"]);
 const TOKEN_RE =
   /\[(PERSON|VN_ID|PHONE|BANK_CARD|BANK|ORG|TAX_ID|MEDICAL|ADDRESS|FINANCIAL|EMAIL|DOB)_(\d+)\]/g;
-// Token trên web = [TYPE_(seq * STRIDE + k)], nên mỗi request có dải số riêng.
 const STRIDE = 1000;
 const MAX_STORED_REQUESTS = 500;
 
@@ -18,7 +17,6 @@ chrome.runtime.onInstalled.addListener(async () => {
   await chrome.storage.local.set({ ...DEFAULTS, ...current });
 });
 
-// Chạy tuần tự các thao tác read-modify-write trên storage.
 let queue = Promise.resolve();
 function serial(fn) {
   const run = queue.then(fn, fn);
@@ -27,7 +25,6 @@ function serial(fn) {
 }
 
 async function post(path, body, timeoutMs) {
-  // Giữ service worker sống trong lúc chờ (Ollama có thể trả lời chậm).
   const keepAlive = setInterval(() => chrome.runtime.getPlatformInfo(), 20000);
   try {
     const res = await fetch(GATEWAY + path, {
@@ -79,13 +76,22 @@ async function inspect(text, host) {
   }
   if (!ACTIONS.has(data?.action)) throw new Error("Phản hồi của Gateway sai API contract");
 
-  // Chỉ chuyển type cho content script, không bao giờ chuyển `original`.
-  const types = [...new Set((data.detected_entities || []).map((e) => String(e.type)))];
+  const entities = (data.detected_entities || []).map((e) => ({
+    type: String(e.type || ""),
+    tier: String(e.tier || ""),
+    token: String(e.token || ""),
+    start: typeof e.start === "number" ? e.start : null,
+    end: typeof e.end === "number" ? e.end : null,
+  }));
+  const types = [...new Set(entities.map((e) => e.type).filter(Boolean))];
   const out = {
     action: data.action,
     types,
+    entities,
     reason: String(data.reason || ""),
     riskScore: Number(data.risk_score) || 0,
+    latencyMs: Number(data.latency_ms) || 0,
+    complianceTags: Array.isArray(data.compliance_tags) ? data.compliance_tags.map(String) : [],
   };
 
   if (data.action === "MASK_AND_ALLOW") {
@@ -94,11 +100,19 @@ async function inspect(text, host) {
     }
     const seq = await registerRequest(data.request_id || requestId, host);
     out.sanitized = data.sanitized_text.replace(TOKEN_RE, (m, type, k) => {
-      if (Number(k) >= STRIDE) return m; // token cũ đã có sẵn trong prompt: giữ nguyên
+      if (Number(k) >= STRIDE) return m;
       return `[${type}_${seq * STRIDE + Number(k)}]`;
     });
   }
-  if (data.action === "BLOCK" || data.action === "REROUTE_LOCAL") await bump("prevented");
+  if (data.action === "BLOCK") {
+    out.sanitized = typeof data.sanitized_text === "string" ? data.sanitized_text : "";
+    await bump("prevented");
+    await bump("blocked");
+  }
+  if (data.action === "REROUTE_LOCAL") {
+    await bump("prevented");
+    await bump("rerouted");
+  }
   return out;
 }
 
@@ -133,9 +147,8 @@ async function localChat(text) {
   if (!ok) throw new Error(`AI nội bộ trả về HTTP ${status}`);
   const answer = data?.choices?.[0]?.message?.content;
   if (typeof answer !== "string") throw new Error("AI nội bộ trả về sai định dạng");
-  // Gateway trả câu giả khi không gọi được Ollama: báo lỗi thay vì hiện như câu trả lời thật.
   if (answer.startsWith("Mô phỏng offline:")) {
-    throw new Error("Gateway không kết nối được Ollama (đang trả lời mô phỏng). Kiểm tra Ollama và OLLAMA_URL.");
+    throw new Error("Gateway không kết nối được Ollama. Kiểm tra Ollama và OLLAMA_URL.");
   }
   return { answer };
 }
@@ -150,8 +163,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     case "INSPECT": task = inspect(String(msg.text), host); break;
     case "UNMASK": task = unmask(Array.isArray(msg.tokens) ? msg.tokens : [], host); break;
     case "LOCAL_CHAT": task = localChat(String(msg.text)); break;
-    case "COUNT": task = bump("prevented").then(() => ({})); break;
-    case "MASK_SENT": task = bump("prevented").then(() => ({})); break;
+    case "COUNT": task = Promise.all([bump("prevented"), bump("blocked")]).then(() => ({})); break;
+    case "MASK_SENT": task = Promise.all([bump("prevented"), bump("masked")]).then(() => ({})); break;
     default: return;
   }
   task.then(
